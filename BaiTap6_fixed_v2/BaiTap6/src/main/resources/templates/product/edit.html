@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{_layout}">
+<head><title>Cập nhật sản phẩm</title></head>
+<body>
+<div layout:fragment="content">
+    <div class="form-shell glass-panel">
+        <div class="mb-4">
+            <p class="eyebrow mb-2">Admin Panel</p>
+            <h2 class="fw-bold mb-1">Cập nhật sản phẩm</h2>
+            <p class="text-secondary mb-0">Chỉnh sửa nội dung để giao diện hiển thị đồng bộ và bắt mắt hơn.</p>
+        </div>
+        <form th:action="@{/products/edit/{id}(id=${product.id})}" method="post" th:object="${product}" class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label">Tên sản phẩm</label>
+                <input type="text" th:field="*{name}" class="form-control" required>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Giá</label>
+                <input type="number" th:field="*{price}" class="form-control" min="1" required>
+            </div>
+            <div class="col-12">
+                <label class="form-label">Link hình ảnh</label>
+                <input type="text" th:field="*{image}" class="form-control">
+            </div>
+            <div class="col-12">
+                <label class="form-label">Mô tả ngắn</label>
+                <textarea th:field="*{description}" class="form-control" rows="3"></textarea>
+            </div>
+            <div class="col-12">
+                <label class="form-label">Danh mục</label>
+                <select name="category.id" class="form-select" required>
+                    <option value="">-- Chọn danh mục --</option>
+                    <option th:each="category : ${categories}" th:value="${category.id}" th:text="${category.name}" th:selected="${product.category != null and product.category.id == category.id}"></option>
+                </select>
+            </div>
+            <div class="col-12 d-flex gap-2">
+                <button class="btn btn-gradient">Cập nhật</button>
+                <a th:href="@{/products}" class="btn btn-outline-secondary rounded-pill px-4">Quay lại</a>
+            </div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

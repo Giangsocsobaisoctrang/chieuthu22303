@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" layout:decorate="~{_layout}">
+
+<head>
+    <title>Danh sách sản phẩm</title>
+</head>
+
+<body>
+    <div layout:fragment="content">
+        <section class="hero-card mb-4">
+            <div class="row align-items-center g-4">
+                <div class="col-lg-8">
+                    <p class="eyebrow">SmartStore Showcase</p>
+                    <h1 class="display-6 fw-bold mb-2">Giao diện mua sắm mới, đẹp mắt và dễ thao tác</h1>
+                    <p class="text-secondary mb-0">Dữ liệu lấy trực tiếp từ code, không cần database. Hệ thống vẫn hỗ trợ đăng nhập, phân quyền admin/user, tìm kiếm, lọc, sắp xếp, phân trang 5 sản phẩm mỗi trang, CRUD, giỏ hàng và đặt hàng.</p>
+                </div>
+                <div class="col-lg-4">
+                    <div class="stats-grid">
+                        <div class="mini-stat"><span>Tài khoản</span><strong>2 demo</strong></div>
+                        <div class="mini-stat"><span>Phân trang</span><strong>5/sp</strong></div>
+                        <div class="mini-stat"><span>Chức năng</span><strong>Đầy đủ</strong></div>
+                        <div class="mini-stat"><span>Dữ liệu</span><strong>In-memory</strong></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+        <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+        <div class="surface-card mb-4">
+            <form method="get" th:action="@{/products}" class="row g-3 align-items-end">
+                <div class="col-lg-4">
+                    <label class="form-label fw-semibold">Tìm theo tên</label>
+                    <input type="text" class="form-control" name="keyword" th:value="${keyword}" placeholder="Ví dụ: iPhone, MacBook...">
+                </div>
+                <div class="col-lg-3">
+                    <label class="form-label fw-semibold">Danh mục</label>
+                    <select class="form-select" name="categoryId">
+                    <option value="">Tất cả danh mục</option>
+                    <option th:each="category : ${categories}"
+                            th:value="${category.id}"
+                            th:text="${category.name}"
+                            th:selected="${categoryId != null and categoryId == category.id}"></option>
+                </select>
+                </div>
+                <div class="col-lg-3">
+                    <label class="form-label fw-semibold">Sắp xếp</label>
+                    <select class="form-select" name="sort">
+                    <option value="default" th:selected="${sort == 'default'}">Mới nhất</option>
+                    <option value="price_asc" th:selected="${sort == 'price_asc'}">Giá tăng dần</option>
+                    <option value="price_desc" th:selected="${sort == 'price_desc'}">Giá giảm dần</option>
+                    <option value="name_asc" th:selected="${sort == 'name_asc'}">Tên A-Z</option>
+                </select>
+                </div>
+                <div class="col-lg-2 d-grid">
+                    <button class="btn btn-gradient">Áp dụng</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-6 col-xl-4" th:each="product : ${products}">
+                <div class="product-card h-100">
+                    <div class="product-image-wrap">
+                        <img th:src="${product.image}" th:alt="${product.name}" class="product-image" onerror="this.src='https://via.placeholder.com/800x500?text=No+Image'">
+                        <span class="category-chip" th:text="${product.category.name}"></span>
+                    </div>
+                    <div class="p-3 p-lg-4 d-flex flex-column h-100">
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                            <h5 class="fw-bold mb-0" th:text="${product.name}"></h5>
+                            <span class="muted-small">#<span th:text="${product.id}"></span></span>
+                        </div>
+                        <p class="product-desc" th:text="${product.description}"></p>
+                        <div class="d-flex justify-content-between align-items-center mb-3 mt-2">
+                            <span class="price-text" th:text="${#numbers.formatDecimal(product.price, 0, 'COMMA', 0, 'POINT')} + ' đ'"></span>
+                            <span class="badge rounded-pill text-bg-light">Hot</span>
+                        </div>
+                        <div class="mt-auto d-flex flex-column gap-2">
+                            <form th:action="@{/cart/add}" method="post" class="d-flex gap-2">
+                                <input type="hidden" name="productId" th:value="${product.id}" />
+                                <input type="number" name="quantity" value="1" min="1" class="form-control form-control-sm quantity-box" />
+
+                                <button type="submit" style="background:red;color:white;padding:10px;border:none;">
+    THÊM GIỎ HÀNG
+</button>
+                            </form>
+                            <div class="d-flex gap-2" sec:authorize="hasRole('ADMIN')">
+                                <a th:href="@{/products/edit/{id}(id=${product.id})}" class="btn btn-outline-primary btn-sm flex-grow-1">Sửa</a>
+                                <a th:href="@{/products/delete/{id}(id=${product.id})}" class="btn btn-outline-danger btn-sm flex-grow-1" onclick="return confirm('Bạn có chắc muốn xóa sản phẩm này?')">Xóa</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div th:if="${#lists.isEmpty(products)}" class="empty-state mt-4">
+            <h4>Không tìm thấy sản phẩm phù hợp</h4>
+            <p>Hãy thử đổi từ khóa, danh mục hoặc cách sắp xếp.</p>
+        </div>
+
+        <nav class="mt-4" th:if="${totalPages > 0}">
+            <ul class="pagination justify-content-center gap-2">
+                <li class="page-item" th:classappend="${productPage.first} ? 'disabled'">
+                    <a class="page-link rounded-pill px-4" th:href="@{/products(page=${currentPage - 1}, keyword=${keyword}, categoryId=${categoryId}, sort=${sort})}">Previous</a>
+                </li>
+                <li class="page-item disabled">
+                    <span class="page-link rounded-pill px-4 bg-white border-0 shadow-sm">
+                    Trang <span th:text="${currentPage + 1}"></span> / <span th:text="${totalPages == 0 ? 1 : totalPages}"></span>
+                    </span>
+                </li>
+                <li class="page-item" th:classappend="${productPage.last} ? 'disabled'">
+                    <a class="page-link rounded-pill px-4" th:href="@{/products(page=${currentPage + 1}, keyword=${keyword}, categoryId=${categoryId}, sort=${sort})}">Next</a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+</body>
+
+</html>
